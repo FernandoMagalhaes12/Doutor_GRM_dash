@@ -1,0 +1,12 @@
+import {db} from "../packages/web/src/api/database";
+import {grmSnapshots} from "../packages/web/src/api/database/schema";
+import {readGrmSnapshot,GRM_CLOCK_VERSION} from "../packages/web/src/api/services/grm-clock";
+import {readShiftSettings} from "../packages/web/src/api/services/shift-settings";
+import {calculateAnalysis} from "../packages/web/src/api/services/analysis";
+const rows=(await db.select().from(grmSnapshots)).filter(row=>row.key===`${GRM_CLOCK_VERSION}:2026-10-01/2026-10-31`);
+const snapshot=readGrmSnapshot(JSON.parse(rows[0].payload),rows[0].validatedAt),settings=await readShiftSettings();
+const start=performance.now();
+const data=calculateAnalysis(snapshot.logs,{from:"2026-10-01",to:"2026-10-31",mode:"adjusted"},Date.parse(snapshot.queryEnd),{...settings,coverage:{begin:Date.parse(snapshot.queryBegin),end:Date.parse(snapshot.queryEnd),now:Date.now()}});
+const calculated=performance.now();
+const json=JSON.stringify(data),serialized=performance.now();
+console.log(JSON.stringify({calculationMs:Math.round(calculated-start),serializationMs:Math.round(serialized-calculated),jsonMB:json.length/1e6,records:data.records.length,originalSeconds:data.shiftAudit.originalSeconds,adjustedSeconds:data.totalSeconds,excludedSeconds:data.shiftAudit.excludedSeconds}));

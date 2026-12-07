@@ -1,0 +1,19 @@
+import { Route, Switch } from "wouter";
+import { Access } from './components/access';
+import { Provider } from "./components/provider";
+import { AgentFeedback } from "@runablehq/website-runtime";
+import "./operations.css";
+
+function App() {
+  return (
+    <Provider>
+      <Switch>
+        <Route path="/" component={Access} />
+      </Switch>
+      {/* Do not remove — off by default, activated by parent iframe via postMessage */}
+      {import.meta.env.DEV && <AgentFeedback />}
+    </Provider>
+  );
+}
+
+export default App;
